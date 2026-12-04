@@ -1,0 +1,421 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+const int MAX_ITEMS = 5;
+
+struct Advisory {
+    bool isEmergencyOverride = false;
+    string safetyNotice;
+    string experienceTitle;
+    string experienceDetails;
+    string gearChecklist[MAX_ITEMS];
+    int gearCount = 0;
+    string logistics[MAX_ITEMS];
+    int logisticsCount = 0;
+};
+
+void clearInputLine() {
+    cin.clear();
+    char ch;
+    while (cin.get(ch)) {
+        if (ch == '\n') {
+            break;
+        }
+    }
+}
+
+char toUpperAscii(char ch) {
+    if (ch >= 'a' && ch <= 'z') {
+        return static_cast<char>(ch - ('a' - 'A'));
+    }
+    return ch;
+}
+
+int getValidatedInt(const string& prompt, int minVal, int maxVal) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value && value >= minVal && value <= maxVal) {
+            clearInputLine();
+            return value;
+        }
+        cout << "[error] invalid selection. enter an integer between "
+             << minVal << " and " << maxVal << ".\n";
+        clearInputLine();
+    }
+}
+
+double getValidatedBudget(const string& prompt) {
+    double budget;
+    while (true) {
+        cout << prompt;
+        if (cin >> budget && budget >= 0.0) {
+            clearInputLine();
+            return budget;
+        }
+        cout << "[error] invalid amount. daily budget must be $0.00 or greater.\n";
+        clearInputLine();
+    }
+}
+
+char getValidatedActivity(const string& prompt) {
+    char activity;
+    while (true) {
+        cout << prompt;
+        if (cin >> activity) {
+            activity = toUpperAscii(activity);
+            clearInputLine();
+            switch (activity) {
+                case 'A':
+                case 'C':
+                case 'R':
+                    return activity;
+                default:
+                    break;
+            }
+        }
+        cout << "[error] invalid selection. enter a, c, or r.\n";
+        clearInputLine();
+    }
+}
+
+int main() {
+    string travelerName;
+
+    cout << "================================================================\n";
+    cout << "             belize travel & activity advisor system            \n";
+    cout << "               ministry of tourism & civil aviation             \n";
+    cout << "================================================================\n\n";
+
+    cout << "enter lead traveler name: ";
+    getline(cin, travelerName);
+    switch (travelerName.empty()) {
+        case true:
+            travelerName = "valued guest";
+            break;
+        default:
+            break;
+    }
+
+    cout << "\nselect destination zone:\n"
+         << "  [1] coastal / cayes (ambergris caye, caye caulker, placencia)\n"
+         << "  [2] inland heartland (cayo district, san ignacio, pine ridge)\n"
+         << "  [3] southern rainforest (stann creek, toledo, hopkins)\n";
+    int destination = getValidatedInt("select destination [1-3]: ", 1, 3);
+
+    cout << "\ncurrent weather forecast:\n"
+         << "  [1] clear, sunny tropical\n"
+         << "  [2] intermittent rain / cloud cover\n"
+         << "  [3] severe weather / small craft advisory\n";
+    int weather = getValidatedInt("select weather condition [1-3]: ", 1, 3);
+
+    double dailyBudget = getValidatedBudget("\nenter expected daily budget per person ($ usd): ");
+
+    cout << "\nprimary activity interest:\n"
+         << "  [a] adventure & marine expeditions\n"
+         << "  [c] cultural tours & culinary workshops\n"
+         << "  [r] relaxation & coastal leisure\n";
+    char activity = getValidatedActivity("select activity [a/c/r]: ");
+
+    cout << "\ngenerating tailored travel advisory... done.\n\n";
+
+    int budgetTier;
+    string budgetLabel;
+    int budgetCode = (dailyBudget < 75.00) ? 1 : (dailyBudget <= 250.00) ? 2 : 3;
+    switch (budgetCode) {
+        case 1:
+            budgetTier = 1;
+            budgetLabel = "tier 1 (backpacker / economy)";
+            break;
+        case 2:
+            budgetTier = 2;
+            budgetLabel = "tier 2 (explorer / moderate)";
+            break;
+        default:
+            budgetTier = 3;
+            budgetLabel = "tier 3 (luxury / private tour)";
+            break;
+    }
+
+    string destLabel;
+    switch (destination) {
+        case 1:
+            destLabel = "coastal / cayes";
+            break;
+        case 2:
+            destLabel = "inland / maya heartland";
+            break;
+        default:
+            destLabel = "southern rainforest & culture";
+            break;
+    }
+
+    string weatherLabel;
+    switch (weather) {
+        case 1:
+            weatherLabel = "clear, sunny tropical (safe for excursions)";
+            break;
+        case 2:
+            weatherLabel = "rainy / tropical squall";
+            break;
+        default:
+            weatherLabel = "severe weather / small craft advisory";
+            break;
+    }
+
+    string activityLabel;
+    switch (activity) {
+        case 'A':
+            activityLabel = "adventure & eco-trekking";
+            break;
+        case 'C':
+            activityLabel = "culture & heritage";
+            break;
+        default:
+            activityLabel = "relaxation & leisure";
+            break;
+    }
+
+    Advisory adv;
+
+    switch (weather) {
+        case 3:
+            adv.isEmergencyOverride = true;
+            switch (destination) {
+                case 1:
+                    adv.safetyNotice = "all marine & water-based activities are suspended.\n"
+                                       "   the belize port authority has issued a small craft warning.\n"
+                                       "   navigating reef channels or water taxi transit is strictly hazardous.";
+                    adv.experienceTitle = "indoor cultural cooking masterclass & chocolate making workshop";
+                    adv.experienceDetails = "shift plans inland to town center facilities. learn traditional\n"
+                                            "   maya and garifuna culinary arts while remaining protected indoors.";
+                    adv.gearChecklist[0] = "emergency led flashlight / headlamp";
+                    adv.gearChecklist[1] = "waterproof storm jacket";
+                    adv.gearChecklist[2] = "battery power bank for mobile phones";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "shelter in concrete accommodations.";
+                    adv.logistics[1] = "stay tuned to the national emergency management organization (nemo).";
+                    adv.logisticsCount = 2;
+                    break;
+                default:
+                    switch (activity) {
+                        case 'A':
+                            adv.safetyNotice = "advisory: flash flood warning for all river networks.\n"
+                                               "   suspend all caving, river tubing, and creek crossings immediately.";
+                            adv.experienceTitle = "urban cultural museum & indoor artisan district tour";
+                            adv.experienceDetails = "remain within elevated town centers. visit local maya artifact\n"
+                                                    "   exhibits and indoor artisan cooperatives until floodwaters recede.";
+                            adv.gearChecklist[0] = "heavy-duty rain shell and waterproof footwear";
+                            adv.gearChecklist[1] = "emergency led flashlight / headlamp";
+                            adv.gearChecklist[2] = "fully charged power bank and offline maps";
+                            adv.gearCount = 3;
+
+                            adv.logistics[0] = "remain in urban centers; avoid low-lying bridges and flooded roads.";
+                            adv.logistics[1] = "monitor nemo and local radio bulletins before any road travel.";
+                            adv.logisticsCount = 2;
+                            break;
+                        default:
+                            adv.safetyNotice = "advisory: severe weather alert for inland and southern districts.\n"
+                                               "   avoid forest trails, waterfalls, and unpaved rural roads.";
+                            adv.experienceTitle = "sheltered lodge wellness & local culinary tasting";
+                            adv.experienceDetails = "enjoy covered veranda dining, locally roasted belizean coffee,\n"
+                                                    "   and indoor cultural storytelling at your lodge.";
+                            adv.gearChecklist[0] = "waterproof rain jacket";
+                            adv.gearChecklist[1] = "emergency led flashlight / headlamp";
+                            adv.gearChecklist[2] = "portable power bank";
+                            adv.gearCount = 3;
+
+                            adv.logistics[0] = "confirm backup generator availability with your accommodation.";
+                            adv.logistics[1] = "keep emergency contacts and nemo updates accessible.";
+                            adv.logisticsCount = 2;
+                            break;
+                    }
+                    break;
+            }
+            break;
+
+        case 2:
+            switch (destination) {
+                case 1:
+                    adv.experienceTitle = "covered coastal market walk & cacao tasting";
+                    adv.experienceDetails = "passing tropical showers may cause choppy lagoon water.\n"
+                                            "   explore sheltered beachfront cafes, local galleries, and cacao workshops.";
+                    adv.gearChecklist[0] = "lightweight packable rain poncho";
+                    adv.gearChecklist[1] = "quick-dry clothing and water-resistant sandals";
+                    adv.gearChecklist[2] = "dry bag for electronics";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "check water taxi schedules for minor weather delays.";
+                    adv.logistics[1] = "schedule outdoor reef trips for morning weather windows.";
+                    adv.logisticsCount = 2;
+                    break;
+
+                case 2:
+                    adv.experienceTitle = (activity == 'A')
+                        ? "guided xunantunich temple walk & botanical conservatory"
+                        : "san ignacio farmers market & maya pottery workshop";
+                    adv.experienceDetails = "intermittent rain brings lush jungle mist to cayo.\n"
+                                            "   stick to well-drained limestone paths and covered cultural venues.";
+                    adv.gearChecklist[0] = "breathable rain shell";
+                    adv.gearChecklist[1] = "non-slip closed-toe trail shoes";
+                    adv.gearChecklist[2] = "insect repellent";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = (budgetTier == 3)
+                        ? "arrange private 4x4 transfer for wet mountain roads."
+                        : "use licensed local taxis between town center and trailheads.";
+                    adv.logistics[1] = "confirm cave park water levels with licensed guides.";
+                    adv.logisticsCount = 2;
+                    break;
+
+                default:
+                    adv.experienceTitle = "garifuna drumming workshop & spice farm tour";
+                    adv.experienceDetails = "warm tropical rain enhances rainforest aromas.\n"
+                                            "   participate in covered cultural sessions in hopkins or punta gorda.";
+                    adv.gearChecklist[0] = "lightweight waterproof jacket";
+                    adv.gearChecklist[1] = "moisture-wicking layers";
+                    adv.gearChecklist[2] = "waterproof phone pouch";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "allow extra travel time along the southern highway.";
+                    adv.logistics[1] = "carry small belize dollar bills for village craft markets.";
+                    adv.logisticsCount = 2;
+                    break;
+            }
+            break;
+
+        default: // case 1: clear, sunny tropical
+            switch (destination) {
+                case 1:
+                    switch (activity) {
+                        case 'A':
+                            adv.experienceTitle = (budgetTier == 3)
+                                ? "private catamaran snorkel & blue hole scenic charter"
+                                : "hol chan marine reserve & shark ray alley snorkel";
+                            adv.experienceDetails = "calm seas and high visibility along the belize barrier reef.\n"
+                                                    "   ideal conditions for guided snorkeling and coral garden exploration.";
+                            break;
+                        case 'C':
+                            adv.experienceTitle = "coastal fishing village heritage & seafood culinary tour";
+                            adv.experienceDetails = "explore historic island landmarks, local boatbuilders, and\n"
+                                                    "   freshly grilled lobster or snapper prepared by local chefs.";
+                            break;
+                        default:
+                            adv.experienceTitle = (budgetTier == 1)
+                                ? "the split waterfront lounging & sunset pier walk"
+                                : "private beachfront cabana & sunset sailing cruise";
+                            adv.experienceDetails = "gentle trade winds and clear skies make for prime coastal relaxation\n"
+                                                    "   along sandy cayes and turquoise lagoons.";
+                            break;
+                    }
+                    adv.gearChecklist[0] = "reef-safe mineral sunscreen (spf 30+)";
+                    adv.gearChecklist[1] = "polarized sunglasses and wide-brim hat";
+                    adv.gearChecklist[2] = "reusable insulated water bottle";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "book marine park permits through certified belize tour operators.";
+                    adv.logistics[1] = "depart early morning for calmest reef visibility.";
+                    adv.logisticsCount = 2;
+                    break;
+
+                case 2:
+                    switch (activity) {
+                        case 'A':
+                            adv.experienceTitle = (budgetTier == 1)
+                                ? "cahal pech ruins hike & barton creek canoeing"
+                                : "atm cave expedition or caracol maya temple trek";
+                            adv.experienceDetails = "dry trails and clear river levels offer prime access to\n"
+                                                    "   ancient maya ceremonial caves and mountain pine ridge waterfalls.";
+                            break;
+                        case 'C':
+                            adv.experienceTitle = "xunantunich archaeological site & traditional corn milling";
+                            adv.experienceDetails = "climb el castillo for panoramic views across the mopan valley,\n"
+                                                    "   followed by a hands-on maya tortilla and cacao demonstration.";
+                            break;
+                        default:
+                            adv.experienceTitle = "macal river eco-lodge retreat & butterfly sanctuary";
+                            adv.experienceDetails = "enjoy peaceful riverside hammocks, tropical birdwatching,\n"
+                                                    "   and botanical garden strolls in the cayo foothills.";
+                            break;
+                    }
+                    adv.gearChecklist[0] = "sturdy hiking shoes with good grip";
+                    adv.gearChecklist[1] = "breathable sun shirt and hat";
+                    adv.gearChecklist[2] = "2 liters of drinking water and trail snacks";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "hire a licensed archaeological guide for cave and ruin sites.";
+                    adv.logistics[1] = "start temple climbs before midday heat peaks.";
+                    adv.logisticsCount = 2;
+                    break;
+
+                default: // destination 3
+                    switch (activity) {
+                        case 'A':
+                            adv.experienceTitle = "cockscomb basin jaguar preserve waterfall trek";
+                            adv.experienceDetails = "clear skies provide sweeping views of victoria peak and\n"
+                                                    "   refreshing swims beneath pristine rainforest waterfalls.";
+                            break;
+                        case 'C':
+                            adv.experienceTitle = "garifuna hudut cooking class & maya cacao farm visit";
+                            adv.experienceDetails = "experience living cultural traditions in hopkins and toledo,\n"
+                                                    "   from traditional drumming to bean-to-bar organic chocolate.";
+                            break;
+                        default:
+                            adv.experienceTitle = "hopkins beach hammock retreat & bioluminescent lagoon tour";
+                            adv.experienceDetails = "unwind along five miles of quiet golden shoreline and\n"
+                                                    "   enjoy calm evening paddling on the Sittee river lagoon.";
+                            break;
+                    }
+                    adv.gearChecklist[0] = "lightweight long-sleeve shirt for trail protection";
+                    adv.gearChecklist[1] = "swimwear and quick-dry towel";
+                    adv.gearChecklist[2] = "reef-safe sunscreen and eco-friendly bug spray";
+                    adv.gearCount = 3;
+
+                    adv.logistics[0] = "bring cash (bzd or usd) for rural farm and village stops.";
+                    adv.logistics[1] = "confirm reserve entry fees at the cockscomb visitor center.";
+                    adv.logisticsCount = 2;
+                    break;
+            }
+            break;
+    }
+
+    // Final Advisory Report Output
+    cout << "================================================================\n";
+    cout << "                 OFFICIAL BELIZE TRAVEL ADVISORY                \n";
+    cout << "================================================================\n";
+    cout << "traveler      : " << travelerName << "\n";
+    cout << "destination   : " << destLabel << "\n";
+    cout << "weather       : " << weatherLabel << "\n";
+    cout << "activity focus: " << activityLabel << "\n";
+    cout << fixed << setprecision(2);
+    cout << "daily budget  : $" << dailyBudget << " usd [" << budgetLabel << "]\n";
+    cout << "----------------------------------------------------------------\n";
+
+    if (adv.isEmergencyOverride) {
+        cout << "[!] EMERGENCY WEATHER OVERRIDE ACTIVE\n";
+        cout << "    " << adv.safetyNotice << "\n";
+        cout << "----------------------------------------------------------------\n";
+    }
+
+    cout << "recommended experience:\n";
+    cout << "  * " << adv.experienceTitle << "\n";
+    cout << "    " << adv.experienceDetails << "\n\n";
+
+    cout << "essential gear checklist:\n";
+    for (int i = 0; i < adv.gearCount; ++i) {
+        cout << "  [" << (i + 1) << "] " << adv.gearChecklist[i] << "\n";
+    }
+    cout << "\n";
+
+    cout << "logistics & planning notes:\n";
+    for (int i = 0; i < adv.logisticsCount; ++i) {
+        cout << "  - " << adv.logistics[i] << "\n";
+    }
+    cout << "================================================================\n";
+
+    return 0;
+}
